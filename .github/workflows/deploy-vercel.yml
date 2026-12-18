@@ -33,13 +33,17 @@ jobs:
           cache: 'npm'
 
       - name: Install Vercel CLI
+        if: env.VERCEL_PROJECT_ID != ''
         run: npm install -g vercel
 
       - name: Pull Vercel Environment
+        if: env.VERCEL_PROJECT_ID != ''
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Build
+        if: env.VERCEL_PROJECT_ID != ''
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy
+        if: env.VERCEL_PROJECT_ID != ''
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

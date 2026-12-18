@@ -1,39 +1,49 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Roboto_Serif } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const serif = Roboto_Serif({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
+const title = "Jacob Kieser";
+const description =
+  "I cofounded Contrast to build databases and infra for the future of superintelligence. Previously, I worked on data infra at Uber and Palantir.";
 
 export const metadata: Metadata = {
-  title: "Jacob Kieser",
-  description: "Forward Deployed Software Engineer at Palantir.",
+  metadataBase: new URL("https://jacobkieser.me"),
+  title,
+  description,
+  alternates: { canonical: "/" },
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg?v=jk2", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
 };
 
+// Apply a saved choice before the first paint. CSS handles the system default.
+const restoreTheme = `
+  try {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch {}
+`;
+
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body
-        className={`${inter.variable} ${playfair.variable} antialiased bg-[#111111] text-[#EAEAEA] selection:bg-[#333333] selection:text-white`}
-      >
-        {children}
-      </body>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
+      </head>
+      <body className={`${serif.className} antialiased`}>{children}</body>
     </html>
   );
 }

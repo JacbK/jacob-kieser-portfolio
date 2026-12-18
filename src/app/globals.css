@@ -3,35 +3,258 @@
 @tailwind utilities;
 
 :root {
-  --background: #111111;
-  --foreground: #EAEAEA;
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --to-dark: visible;
+  --to-light: hidden;
+  --night: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --to-dark: hidden;
+    --to-light: visible;
+    --night: 1;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --to-dark: hidden;
+  --to-light: visible;
+  --night: 1;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), sans-serif;
+  font-weight: 450;
+  letter-spacing: -0.012em;
+  background: light-dark(white, black);
+  color: light-dark(black, white);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-playfair), serif;
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
-/* Custom Utilities */
-.text-balance {
-  text-wrap: balance;
+.brand {
+  font-weight: 600;
+  white-space: nowrap;
+  text-underline-offset: 3px;
 }
 
-/* Subtle fade in for elements */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (max-width: 18rem) {
+  .brand {
+    white-space: normal;
+  }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out forwards;
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+a:active,
+button:active {
+  opacity: 0.65;
+}
+
+.brand::before {
+  content: "";
+  display: inline-block;
+  height: 1.25ex;
+  aspect-ratio: var(--mark-ratio, 1);
+  vertical-align: baseline;
+  margin-right: 0.25em;
+  background-color: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+.contrast {
+  --mark: url("/contrast.svg");
+  --mark-ratio: 672 / 553;
+  color: light-dark(#be4220, #ff8962);
+}
+
+.uw {
+  --mark: url("/uw.svg");
+  --mark-ratio: 52 / 35;
+  color: light-dark(#603a99, #c4a4ff);
+}
+
+.uber {
+  --mark: url("/uber.svg");
+}
+
+.palantir {
+  --mark: url("/palantir.svg");
+}
+
+.uber::before,
+.palantir::before {
+  height: 0.8em;
+}
+
+.uber::before {
+  border-radius: 0.16em;
+}
+
+.project {
+  color: light-dark(#171717, #f2f2f2);
+}
+
+.project time,
+.links :is(a, button) {
+  color: light-dark(#454545, #b8b8b8);
+}
+
+.project svg {
+  opacity: 0;
+}
+
+.links :is(a, span) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+}
+
+.links svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.8;
+}
+
+/* Reserve room for both labels so toggling never moves a link. */
+.links button {
+  display: grid;
+  align-items: center;
+}
+
+.links button span {
+  grid-area: 1 / 1;
+}
+
+.to-dark {
+  visibility: var(--to-dark);
+}
+
+.to-light {
+  visibility: var(--to-light);
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .links :is(a, button),
+  .project {
+    min-height: 44px;
+  }
+}
+
+/* Keep the date out of the title's way on narrow phones. */
+@media (max-width: 359px) {
+  .project {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    text-decoration: underline;
+  }
+
+  .project:hover svg {
+    opacity: 1;
+    transform: none;
+  }
+
+  .links :is(a, button):hover {
+    color: light-dark(black, white);
+  }
+}
+
+.project:focus-visible svg {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  header {
+    --rise: 8px;
+    animation: enter 500ms var(--ease-out) both;
+  }
+
+  main > ul {
+    --rise: 4px;
+    animation: enter 320ms var(--ease-out) 80ms both;
+  }
+
+  footer {
+    animation: enter 250ms var(--ease-out) 140ms both;
+  }
+
+  .project svg {
+    transform: translate(-25%, 25%);
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 160ms ease;
+  }
+
+  .links :is(a, button) {
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 100ms ease;
+  }
+
+  .links :is(a, button):active:not(:focus-visible) {
+    transform: scale(0.97);
+  }
+
+  /* Only the glyphs crossfade. The accessible label switches immediately. */
+  .links button svg {
+    visibility: visible;
+  }
+
+  .links button:not(:focus-visible) svg {
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 160ms ease;
+  }
+
+  .to-dark svg {
+    opacity: calc(1 - var(--night));
+    transform: rotate(calc(var(--night) * -45deg));
+  }
+
+  .to-light svg {
+    opacity: var(--night);
+    transform: rotate(calc((1 - var(--night)) * 45deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main {
+    animation: fade 160ms ease;
+  }
+
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+}
